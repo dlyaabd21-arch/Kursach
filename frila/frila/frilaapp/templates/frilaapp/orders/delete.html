@@ -1,0 +1,40 @@
+{% extends 'frilaapp/base.html' %}
+
+{% block title %}Удаление заказа - Frila{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Подтверждение удаления
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <p class="lead">Вы уверены, что хотите удалить заказ?</p>
+                    <p class="text-muted">
+                        <strong>"{{ order.title }}"</strong>
+                    </p>
+                    <p class="text-danger">
+                        <i class="fas fa-info-circle"></i> Это действие нельзя отменить!
+                    </p>
+                    
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

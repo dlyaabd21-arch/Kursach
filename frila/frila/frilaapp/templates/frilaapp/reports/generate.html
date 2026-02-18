@@ -1,0 +1,59 @@
+{% extends 'frilaapp/base.html' %}
+
+{% block title %}Генерация отчета - Frila{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-pdf"></i> Финансовый отчет (PDF)
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> 
+                        Выберите период для формирования отчета. 
+                        Максимальный период — 1 год.
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.date_from.id_for_label }}" class="form-label">
+                                {{ form.date_from.label }}
+                            </label>
+                            {{ form.date_from }}
+                            {% if form.date_from.errors %}
+                                <div class="text-danger small mt-1">{{ form.date_from.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.date_to.id_for_label }}" class="form-label">
+                                {{ form.date_to.label }}
+                            </label>
+                            {{ form.date_to }}
+                            {% if form.date_to.errors %}
+                                <div class="text-danger small mt-1">{{ form.date_to.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'finance' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-download"></i> Сгенерировать PDF
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'frilaapp/base.html' %}
+
+{% block title %}Финансы - Frila{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="fas fa-wallet"></i> Мои финансы</h2>
+    
+    <!-- Баланс -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle">Текущий баланс</h6>
+                    <h2 class="display-4">{{ user.balance }} ₽</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle">Пополнений</h6>
+                    <h2 class="display-4">{{ total_income }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h6 class="card-subtitle">Трат</h6>
+                    <h2 class="display-4">{{ total_expense }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Кнопки действий -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <a href="{% url 'deposit' %}" class="btn btn-success btn-lg w-100">
+                <i class="fas fa-plus-circle"></i> Пополнить баланс
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'withdraw' %}" class="btn btn-danger btn-lg w-100">
+                <i class="fas fa-minus-circle"></i> Вывести средства
+            </a>
+        </div>
+        <!-- НОВАЯ КНОПКА -->
+        <div class="col-md-4">
+            <a href="{% url 'generate_report_pdf' %}" class="btn btn-primary btn-lg w-100">
+                <i class="fas fa-file-pdf"></i> Скачать отчет
+            </a>
+        </div>
+    </div>
+    
+    <!-- История транзакций -->
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="fas fa-history"></i> История операций
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Тип</th>
+                            <th>Описание</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td>{{ t.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                {% if t.transaction_type == 'deposit' %}
+                                    <span class="badge bg-success">Пополнение</span>
+                                {% elif t.transaction_type == 'withdrawal' %}
+                                    <span class="badge bg-danger">Вывод</span>
+                                {% elif t.transaction_type == 'payment' %}
+                                    <span class="badge bg-primary">Оплата заказа</span>
+                                {% elif t.transaction_type == 'commission' %}
+                                    <span class="badge bg-warning">Комиссия</span>
+                                {% elif t.transaction_type == 'refund' %}
+                                    <span class="badge bg-info">Возврат</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ t.transaction_type }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <!-- ✅ ИСПРАВЛЕНО: Проверка на наличие заказа -->
+                                {% if t.order %}
+                                    <a href="{% url 'order_detail' t.order.id %}" class="text-decoration-none">
+                                        {{ t.order.title|default:t.description|default:"-" }}
+                                    </a>
+                                {% else %}
+                                    {{ t.description|default:"-" }}
+                                {% endif %}
+                            </td>
+                            <td class="{% if t.amount > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {% if t.amount > 0 %}+{% endif %}{{ t.amount }} ₽
+                            </td>
+                            <td>
+                                {% if t.status == 'success' %}
+                                    <span class="badge bg-success">Успешно</span>
+                                {% elif t.status == 'pending' %}
+                                    <span class="badge bg-warning">В обработке</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Ошибка</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center mb-0">Транзакций пока нет</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'frilaapp/admin/base.html' %}
+
+{% block title %}Редактирование заказа #{{ order.id }}{% endblock %}
+
+{% block page_header %}Редактирование заказа #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="card table-card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="form-label">Название</label>
+                    <input type="text" name="title" class="form-control" 
+                           value="{{ order.title }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Бюджет (₽)</label>
+                    <input type="number" name="budget" class="form-control" 
+                           value="{{ order.budget }}" min="100" required>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Описание</label>
+                <textarea name="description" class="form-control" rows="5" required>{{ order.description }}</textarea>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Категория</label>
+                    <select name="category" class="form-control">
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if order.category_id == category.id %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Статус</label>
+                    <select name="status" class="form-control">
+                        <option value="new" {% if order.status == 'new' %}selected{% endif %}>Новый</option>
+                        <option value="in_progress" {% if order.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                        <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>Завершен</option>
+                        <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Отменен</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Дедлайн</label>
+                    <input type="datetime-local" name="deadline" class="form-control" 
+                           value="{{ order.deadline|date:'Y-m-d\TH:i' }}">
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+                <a href="{% url 'admin_order_detail' order.id %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

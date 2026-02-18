@@ -1,0 +1,117 @@
+{% extends 'frilaapp/admin/base.html' %}
+
+{% block title %}Заказ #{{ order.id }} - Админ-панель{% endblock %}
+
+{% block page_header %}Заказ #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card table-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ order.title }}</h5>
+                <div class="btn-group">
+                    <a href="{% url 'admin_order_edit' order.id %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </a>
+                    <a href="{% url 'admin_order_delete' order.id %}" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i> Удалить
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Статус</p>
+                        <p class="fw-bold">
+                            {% if order.status == 'new' %}
+                                <span class="badge bg-info">Новый</span>
+                            {% elif order.status == 'in_progress' %}
+                                <span class="badge bg-warning">В работе</span>
+                            {% elif order.status == 'completed' %}
+                                <span class="badge bg-success">Завершен</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Отменен</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Бюджет</p>
+                        <p class="fw-bold text-primary">{{ order.budget }} ₽</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Категория</p>
+                        <p class="fw-bold">{{ order.category.name|default:"—" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Дата создания</p>
+                        <p class="fw-bold">{{ order.created_at|date:"d.m.Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Заказчик</p>
+                        <p class="fw-bold">{{ order.customer.username }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Исполнитель</p>
+                        <p class="fw-bold">{{ order.freelancer.username|default:"—" }}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h6>Описание</h6>
+                <p class="text-muted">{{ order.description|linebreaks }}</p>
+                
+                {% if order.work_description %}
+                <hr>
+                <h6>Выполненная работа</h6>
+                <p class="text-muted">{{ order.work_description|linebreaks }}</p>
+                {% if order.work_file %}
+                <p><a href="{{ order.work_file }}" target="_blank">{{ order.work_file }}</a></p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Транзакции -->
+        <div class="card table-card mb-4">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="fas fa-exchange-alt"></i> Транзакции</h6>
+            </div>
+            <div class="card-body">
+                {% if transactions %}
+                <ul class="list-group list-group-flush">
+                    {% for t in transactions %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <small>{{ t.get_transaction_type_display }}</small>
+                        <span class="{% if t.amount > 0 %}text-success{% else %}text-danger{% endif %}">
+                            {{ t.amount }} ₽
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center mb-0">Нет транзакций</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Действия -->
+        <div class="card table-card">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="fas fa-cog"></i> Действия</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'admin_orders' %}" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-arrow-left"></i> Назад к заказам
+                </a>
+                <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-primary w-100" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> Открыть на сайте
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

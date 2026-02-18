@@ -1,0 +1,155 @@
+{% extends 'frilaapp/admin/base.html' %}
+
+{% block title %}База данных - Админ-панель{% endblock %}
+
+{% block page_header %}База данных (процедуры и триггеры){% endblock %}
+
+{% block content %}
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body text-center">
+                <h2>{{ stats.total_tables }}</h2>
+                <p class="mb-0">Таблиц</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body text-center">
+                <h2>{{ stats.total_procedures }}</h2>
+                <p class="mb-0">Процедур</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="card-body text-center">
+                <h2>{{ stats.total_triggers }}</h2>
+                <p class="mb-0">Триггеров</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="card-body text-center">
+                <h2>PostgreSQL</h2>
+                <p class="mb-0">СУБД</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 8 Таблиц -->
+<div class="card table-card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-table"></i> 8 Таблиц базы данных</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>1. users</strong> — Пользователи (заказчики, фрилансеры, админы)</li>
+                    <li class="list-group-item"><strong>2. orders</strong> — Заказы (основная сущность)</li>
+                    <li class="list-group-item"><strong>3. categories</strong> — Категории заказов</li>
+                    <li class="list-group-item"><strong>4. transactions</strong> — Финансовые транзакции</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>5. reviews</strong> — Отзывы и рейтинги</li>
+                    <li class="list-group-item"><strong>6. reports</strong> — История отчетов (PDF)</li>
+                    <li class="list-group-item"><strong>7. proposals</strong> — Отклики на заказы</li>
+                    <li class="list-group-item"><strong>8. messages</strong> — Сообщения (чат)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 5 Процедур -->
+<div class="card table-card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-cogs"></i> 5 Хранимых процедур</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Процедура</th>
+                    <th>Назначение</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>update_freelancer_rating(p_user_id)</code></td>
+                    <td>Обновляет рейтинг фрилансера на основе отзывов</td>
+                </tr>
+                <tr>
+                    <td><code>process_order_payment(p_order_id, p_commission)</code></td>
+                    <td>Распределяет платеж (заказчик → фрилансер → комиссия)</td>
+                </tr>
+                <tr>
+                    <td><code>generate_period_stats(p_from, p_to)</code></td>
+                    <td>Генерирует статистику за период</td>
+                </tr>
+                <tr>
+                    <td><code>auto_complete_expired_orders()</code></td>
+                    <td>Автоматически отменяет просроченные заказы</td>
+                </tr>
+                <tr>
+                    <td><code>cleanup_old_messages(p_days)</code></td>
+                    <td>Очищает старые сообщения</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 4 Триггера -->
+<div class="card table-card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-bolt"></i> 4 Триггера</h5>
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Триггер</th>
+                    <th>Событие</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>after_review_insert</code></td>
+                    <td>INSERT на reviews</td>
+                    <td>Обновляет рейтинг фрилансера</td>
+                </tr>
+                <tr>
+                    <td><code>before_transaction_insert</code></td>
+                    <td>INSERT на transactions</td>
+                    <td>Проверяет баланс перед операцией</td>
+                </tr>
+                <tr>
+                    <td><code>after_order_status_change</code></td>
+                    <td>UPDATE на orders</td>
+                    <td>Логирует смену статуса в order_history</td>
+                </tr>
+                <tr>
+                    <td><code>after_order_create</code></td>
+                    <td>INSERT на orders</td>
+                    <td>Логирует создание заказа</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Кнопка для демонстрации -->
+<div class="alert alert-info mt-4">
+    <i class="fas fa-info-circle"></i> 
+    <strong>Для защиты:</strong> Откройте dbviewer и выполните CALL процедуры или проверьте работу триггеров на тестовых данных.
+</div>
+{% endblock %}

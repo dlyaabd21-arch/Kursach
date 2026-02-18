@@ -1,0 +1,151 @@
+{% extends 'frilaapp/base.html' %}
+
+{% block title %}Личный кабинет - Frila{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Боковое меню -->
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px; font-size: 32px;">
+                        {{ user.username|first|upper }}
+                    </div>
+                    <h5>{{ user.username }}</h5>
+
+                    <!-- ИСПРАВЛЕНО ЗДЕСЬ -->
+                    {% if user.role == 'freelancer' %}
+                        <span class="badge bg-success">{{ user.get_role_display }}</span>
+                    {% else %}
+                        <span class="badge bg-info">{{ user.get_role_display }}</span>
+                    {% endif %}
+
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action active">
+                        <i class="fas fa-home"></i> Обзор
+                    </a>
+                    <a href="{% url 'finance' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-wallet"></i> Финансы
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="fas fa-cog"></i> Настройки
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Основной контент -->
+        <div class="col-md-9">
+            <h2 class="mb-4">Добро пожаловать, {{ user.username }}!</h2>
+            
+            <!-- Статистика -->
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-subtitle mb-2">Всего заказов</h6>
+                                    <h2 class="card-title mb-0">{{ orders_count }}</h2>
+                                </div>
+                                <i class="fas fa-briefcase fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-subtitle mb-2">В работе</h6>
+                                    <h2 class="card-title mb-0">{{ active_orders }}</h2>
+                                </div>
+                                <i class="fas fa-tasks fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Последние заказы -->
+            <!-- Кнопка создания заказа и заголовок -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">
+                    <i class="fas fa-tachometer-alt"></i> Панель управления
+                </h2>
+                {% if user.role == 'customer' %}
+                    <a href="{% url 'order_create' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle"></i> Создать заказ
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Ваши заказы
+                    </h5>
+                    <a href="{% url 'orders_list' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i> Все заказы
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if user_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Название</th>
+                                    <th>Категория</th>
+                                    <th>Бюджет</th>
+                                    <th>Статус</th>
+                                    <th>Дата</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in user_orders %}
+                                <tr>
+                                    <td>{{ order.id }}</td>
+                                    <td>
+                                        <!-- СДЕЛАНО КЛИКАБЕЛЬНЫМ -->
+                                        <a href="{% url 'order_detail' order.id %}" class="text-decoration-none fw-bold">
+                                            {{ order.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ order.category.name|default:"-" }}</td>
+                                    <td>{{ order.budget }} ₽</td>
+                                    <td>
+                                        {% if order.status == 'new' %}
+                                            <span class="badge bg-info">Новый</span>
+                                        {% elif order.status == 'in_progress' %}
+                                            <span class="badge bg-warning">В работе</span>
+                                        {% elif order.status == 'completed' %}
+                                            <span class="badge bg-success">Завершен</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Отменен</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.created_at|date:"d.m.Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">
+                        У вас пока нет заказов
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'frilaapp/base.html' %}
+
+{% block title %}Вывод средств - Frila{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-minus-circle"></i> Вывод средств
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        Минимальная сумма вывода: 500 ₽
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-wallet"></i> 
+                        Ваш баланс: <strong>{{ user.balance }} ₽</strong>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.amount.id_for_label }}" class="form-label">
+                                {{ form.amount.label }}
+                            </label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}
+                                <div class="text-danger small mt-1">{{ form.amount.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.wallet.id_for_label }}" class="form-label">
+                                {{ form.wallet.label }}
+                            </label>
+                            {{ form.wallet }}
+                            {% if form.wallet.errors %}
+                                <div class="text-danger small mt-1">{{ form.wallet.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Номер карты, счета или электронного кошелька</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'finance' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-check"></i> Вывести
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

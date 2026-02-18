@@ -1,0 +1,130 @@
+{% extends 'frilaapp/admin/base.html' %}
+
+{% block title %}Обзор - Админ-панель{% endblock %}
+
+{% block page_header %}Обзор{% endblock %}
+
+{% block content %}
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Пользователей</h6>
+                        <h2 class="card-title mb-0">{{ stats.total_users }}</h2>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Заказов</h6>
+                        <h2 class="card-title mb-0">{{ stats.total_orders }}</h2>
+                    </div>
+                    <i class="fas fa-briefcase fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Транзакций</h6>
+                        <h2 class="card-title mb-0">{{ stats.total_transactions }}</h2>
+                    </div>
+                    <i class="fas fa-exchange-alt fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Доход сервиса</h6>
+                        <h2 class="card-title mb-0">{{ stats.total_revenue }} ₽</h2>
+                    </div>
+                    <i class="fas fa-ruble-sign fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние заказы -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card table-card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-briefcase"></i> Последние заказы</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Статус</th>
+                            <th>Бюджет</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>
+                                <a href="{% url 'admin_order_detail' order.id %}">{{ order.title }}</a>
+                            </td>
+                            <td>{{ order.get_status_display }}</td>
+                            <td>{{ order.budget }} ₽</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <a href="{% url 'admin_orders' %}" class="btn btn-sm btn-outline-primary">Все заказы</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Новые пользователи</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Логин</th>
+                            <th>Роль</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.get_role_display }}</td>
+                            <td>{{ user.created_at|date:"d.m.Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <a href="{% url 'admin_users' %}" class="btn btn-sm btn-outline-primary">Все пользователи</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

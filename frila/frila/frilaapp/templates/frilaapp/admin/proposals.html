@@ -1,0 +1,84 @@
+{% extends 'frilaapp/admin/base.html' %}
+
+{% block title %}Отклики - Админ-панель{% endblock %}
+
+{% block page_header %}Управление откликами{% endblock %}
+
+{% block content %}
+<!-- Фильтры -->
+<div class="card table-card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <select name="status" class="form-control">
+                    <option value="">Все статусы</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>На рассмотрении</option>
+                    <option value="accepted" {% if status_filter == 'accepted' %}selected{% endif %}>Принят</option>
+                    <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Отклонен</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> Найти
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'admin_proposals' %}" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-redo"></i> Сброс
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Таблица откликов -->
+<div class="card table-card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-paper-plane"></i> Все отклики ({{ proposals.count }})</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Заказ</th>
+                        <th>Фрилансер</th>
+                        <th>Цена</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for proposal in proposals %}
+                    <tr>
+                        <td>{{ proposal.id }}</td>
+                        <td>
+                            <a href="{% url 'admin_order_detail' proposal.order.id %}">
+                                {{ proposal.order.title }}
+                            </a>
+                        </td>
+                        <td>{{ proposal.freelancer.username }}</td>
+                        <td>{{ proposal.price }} ₽</td>
+                        <td>
+                            {% if proposal.status == 'pending' %}
+                                <span class="badge bg-warning">На рассмотрении</span>
+                            {% elif proposal.status == 'accepted' %}
+                                <span class="badge bg-success">Принят</span>
+                            {% else %}
+                                <span class="badge bg-danger">Отклонен</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ proposal.created_at|date:"d.m.Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Откликов не найдено</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

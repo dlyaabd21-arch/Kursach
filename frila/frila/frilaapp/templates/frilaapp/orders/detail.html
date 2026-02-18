@@ -1,0 +1,217 @@
+{% extends 'frilaapp/base.html' %}
+
+{% block title %}{{ order.title }} - Frila{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Хлебные крошки -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'orders_list' %}">Заказы</a></li>
+                    <li class="breadcrumb-item active">{{ order.title }}</li>
+                </ol>
+            </nav>
+            
+            <!-- Основной контент -->
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ order.title }}</h4>
+                        {% if order.status == 'new' %}
+                            <span class="badge bg-success">Новый</span>
+                        {% elif order.status == 'in_progress' %}
+                            <span class="badge bg-warning">В работе</span>
+                        {% elif order.status == 'completed' %}
+                            <span class="badge bg-info">Завершен</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Отменен</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">Категория</p>
+                            <p><strong>{{ order.category.name|default:"Не указана" }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">Бюджет</p>
+                            <p><strong class="text-primary">{{ order.budget }} ₽</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">Заказчик</p>
+                            <p><strong>{{ order.customer.username }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">Дата публикации</p>
+                            <p><strong>{{ order.created_at|date:"d.m.Y H:i" }}</strong></p>
+                        </div>
+                        {% if order.deadline %}
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">Дедлайн</p>
+                            <p><strong>{{ order.deadline|date:"d.m.Y H:i" }}</strong></p>
+                        </div>
+                        {% endif %}
+                        {% if order.freelancer %}
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">Исполнитель</p>
+                            <p><strong>{{ order.freelancer.username }}</strong></p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5>Описание задачи</h5>
+                    <p class="text-muted">{{ order.description|linebreaks }}</p>
+                </div>
+               <!-- ============================================ -->
+                <!-- БЛОК КНОПОК -->
+                <!-- ============================================ -->
+                <div class="card-footer bg-white">
+                    <div class="d-flex gap-2 flex-wrap align-items-center">
+
+                        <!-- Кнопки для заказчика (редактировать/удалить) -->
+                        {% if can_edit %}
+                            <a href="{% url 'order_edit' order.id %}" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </a>
+                            <a href="{% url 'order_delete' order.id %}" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Удалить
+                            </a>
+                        {% endif %}
+
+                        <!-- Кнопка для фрилансера - Оставить отклик -->
+                        {% if user.role == 'freelancer' and order.status == 'new' and not order.freelancer %}
+                            {% if not has_proposal %}
+                                <a href="{% url 'order_proposal' order.id %}" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Оставить отклик
+                                </a>
+                            {% else %}
+                                <span class="btn btn-secondary disabled">
+                                    <i class="fas fa-check"></i> Отклик отправлен
+                                </span>
+                            {% endif %}
+                        {% endif %}
+
+                        <!-- Кнопка чата (только для участников заказа со статусом in_progress) -->
+                        {% if order.freelancer and order.status == 'in_progress' %}
+                            {% if user.id == order.customer.id or user.id == order.freelancer.id %}
+                                <a href="{% url 'order_chat' order.id %}" class="btn btn-info text-white">
+                                    <i class="fas fa-comments"></i> Чат
+                                    {% if unread_chat_count > 0 %}
+                                        <span class="badge bg-danger ms-1">{{ unread_chat_count }}</span>
+                                    {% endif %}
+                                </a>
+                            {% endif %}
+                        {% endif %}
+
+                        <!-- Кнопка оставить отзыв (для заказчика, когда заказ завершен) -->
+                        {% if order.status == 'completed' and user.id == order.customer.id %}
+                            {% if not has_review %}
+                                <a href="{% url 'order_leave_review' order.id %}" class="btn btn-success">
+                                    <i class="fas fa-star"></i> Оставить отзыв
+                                </a>
+                            {% else %}
+                                <span class="btn btn-secondary disabled">
+                                    <i class="fas fa-check"></i> Отзыв оставлен
+                                </span>
+                            {% endif %}
+                        {% endif %}
+
+                        <!-- Кнопка "Назад к заказам" (всегда видна) -->
+                        <a href="{% url 'orders_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Назад к заказам
+                        </a>
+
+                    </div>
+                </div>
+                <!-- ============================================ -->
+                <!-- БЛОК ОТКЛИКОВ (видит только заказчик) -->
+                <!-- ============================================ -->
+                {% if user.id == order.customer.id and order.status == 'new' %}
+                <div class="card mt-4 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-paper-plane"></i> Отклики фрилансеров ({{ order.proposals.count }})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if order.proposals.all %}
+                            {% for p in order.proposals.all %}
+                            <div class="border rounded p-3 mb-3 {% if p.status != 'pending' %}bg-light{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>{{ p.freelancer.username }}</strong>
+                                        <span class="badge bg-primary ms-2">{{ p.price }} ₽</span>
+                                        {% if p.status == 'accepted' %}
+                                            <span class="badge bg-success ms-2">✓ Принят</span>
+                                        {% elif p.status == 'rejected' %}
+                                            <span class="badge bg-secondary ms-2">✗ Отклонен</span>
+                                        {% else %}
+                                            <span class="badge bg-warning ms-2">⏳ На рассмотрении</span>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted">{{ p.created_at|date:"d.m.Y H:i" }}</small>
+                                </div>
+                                <p class="mt-2 mb-3">{{ p.message|linebreaks }}</p>
+
+                                {% if p.status == 'pending' %}
+                                <div class="d-flex gap-2">
+                                    <form method="post" action="{% url 'proposal_accept' p.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-success btn-sm"
+                                                onclick="return confirm('Принять отклик от {{ p.freelancer.username }} за {{ p.price }} ₽?')">
+                                            <i class="fas fa-check"></i> Принять
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'proposal_reject' p.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-times"></i> Отклонить
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-info-circle"></i> Пока нет откликов.
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Информация</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-calendar"></i> 
+                            Создан: {{ order.created_at|date:"d.m.Y" }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-ruble-sign"></i> 
+                            Бюджет: {{ order.budget }} ₽
+                        </li>
+                        <li>
+                            <i class="fas fa-info-circle"></i> 
+                            Статус: {{ order.get_status_display }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
